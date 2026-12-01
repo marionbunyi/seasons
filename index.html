@@ -602,6 +602,56 @@ button { font:inherit; cursor:pointer; }
 .entry-btn { border:0; border-radius:15px; padding:13px 24px; font-size:20px; font-weight:1000; background:#a9d9ad; color:#214d2b; box-shadow:0 4px 0 #00000018; }
 .entry-btn.secondary { background:#b9d9f4; color:#234b70; }
 .entry-error { min-height:26px; color:#c14c58; font-weight:900; }
+
+/* HOMEPAGE ROLE PICTURES */
+.entry-actions {
+  display:flex;
+  justify-content:center;
+  align-items:stretch;
+  gap:28px;
+  margin-top:30px;
+}
+.teacher-choice,
+.student-choice {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  width:260px;
+  min-height:280px;
+  padding:18px;
+  border-radius:26px;
+  transition:transform .2s ease, box-shadow .2s ease;
+}
+.teacher-choice { background:#c9f0d0; color:#245c38; }
+.student-choice { background:#c8e8ff; color:#28547b; }
+.teacher-choice:hover,
+.student-choice:hover {
+  transform:translateY(-6px) scale(1.03);
+  box-shadow:0 12px 24px #00000020;
+}
+.role-picture {
+  width:100%;
+  height:210px;
+  object-fit:contain;
+  display:block;
+  margin-bottom:10px;
+}
+.teacher-choice span,
+.student-choice span {
+  font-size:26px;
+  font-weight:1000;
+  letter-spacing:1px;
+}
+#studentJoinArea { max-width:430px; margin:25px auto 0; }
+#studentJoinArea .entry-input { width:100%; margin:14px auto; }
+#studentJoinArea #joinRoomBtn { width:100%; margin-top:10px; }
+@media(max-width:600px) {
+  .entry-actions { gap:12px; }
+  .teacher-choice, .student-choice { width:45%; min-height:210px; padding:10px; }
+  .role-picture { height:150px; }
+  .teacher-choice span, .student-choice span { font-size:20px; }
+}
 #waiting .entry-card { max-width:650px; }
 .teacher-lobby { display:none; width:min(720px,96%); margin:18px auto 0; padding:18px 22px; border:4px solid #fff; border-radius:24px; background:#ffffffed; box-shadow:0 12px 30px #344b6422; text-align:center; }
 .teacher-lobby .lobby-label { margin:0 0 4px; color:#42698e; font-size:clamp(18px,2.5vw,25px); font-weight:1000; }
@@ -646,7 +696,35 @@ body.student-mode #checkBtn { display:inline-block; }
 .dashboard-actions { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
 .dashboard-actions .action-btn { font-size:18px; }
 .dashboard-status { font-weight:900; color:#52718e; }
-@media(max-width:760px) { .dashboard-grid { grid-template-columns:1fr; } .dashboard-rank { font-size:18px; } }
+@media(max-width:760px) { .dashboard-grid { grid-template-columns:1fr; } .dashboard-rank { font-size:18px; } .dashboard-timer-card { width:100%; text-align:center; } }
+
+/* SEPARATE STUDENT JOIN PAGE */
+#studentJoinScreen { align-items:center; justify-content:center; padding:20px; background:linear-gradient(135deg,#dff4ff,#fff0f5,#fff5d9); }
+.student-join-card { max-width:560px; }
+.join-student-picture { width:min(180px,42vw); height:180px; object-fit:contain; margin:0 auto 8px; display:block; }
+#studentJoinScreen .entry-input { width:min(420px,100%); }
+#studentJoinScreen #joinRoomBtn { width:min(420px,100%); margin:8px auto 14px; }
+#studentJoinScreen #studentBackBtn { margin-top:12px; }
+
+/* TEACHER TIMER */
+.dashboard-timer-card { border:2px solid #ffe09a; background:#fff8df; border-radius:14px; padding:8px 14px; color:#725000; font-weight:1000; font-size:17px; white-space:nowrap; }
+.dashboard-timer-card strong { font-size:clamp(24px,3vw,34px); margin-left:8px; font-variant-numeric:tabular-nums; }
+
+/* HIDE TOP 3 ON DASHBOARD */
+#teacherDashboard .dashboard-grid .dashboard-card:nth-child(2) { display:none !important; }
+.reveal-top-btn { border:0; border-radius:12px; padding:12px 18px; background:#d8ccfa; color:#4a387b; font-weight:1000; font-size:18px; }
+
+/* TOP-THREE REVEAL */
+#topRevealScreen { align-items:center; justify-content:center; overflow:hidden; padding:18px; background:radial-gradient(circle at top,#fff9d8,#ffe7f1 52%,#dff4ff); }
+.top-reveal-shell { position:relative; overflow:hidden; width:min(900px,96vw); min-height:min(620px,90vh); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px; padding:30px 18px; text-align:center; background:#ffffffed; border:5px solid white; border-radius:32px; box-shadow:0 18px 55px #344b6422; z-index:1; }
+.top-reveal-shell h1 { margin:0; color:#365f88; font-size:clamp(32px,6vw,60px); font-weight:1000; z-index:2; }
+.reveal-subtitle { margin:0; color:#657b91; font-size:clamp(18px,2.8vw,26px); font-weight:900; z-index:2; }
+.reveal-place { color:#805d19; background:#fff2c5; border:3px solid #f4d574; border-radius:22px; padding:15px 26px; font-size:clamp(28px,5vw,48px); font-weight:1000; z-index:2; }
+.reveal-name { min-height:1.4em; color:#345e8a; font-size:clamp(42px,8vw,86px); font-weight:1000; overflow-wrap:anywhere; z-index:2; }
+#revealStepBtn, #revealDashboardBtn { z-index:2; font-size:clamp(19px,3vw,28px); padding:14px 26px; }
+.reveal-confetti { position:absolute; inset:0; pointer-events:none; z-index:1; overflow:hidden; }
+.reveal-confetti .confetti-piece { position:absolute; top:-20px; width:11px; height:18px; opacity:.9; animation:revealFall 3.2s linear forwards; }
+@keyframes revealFall { 0% { transform:translateY(-30px) rotate(0deg); } 100% { transform:translateY(760px) rotate(800deg); } }
 
 /* SMALL SCREENS */
 
@@ -728,17 +806,39 @@ body.student-mode #checkBtn { display:inline-block; }
     <h1>SEASON ADVENTURE</h1>
     <p>Choose your role.</p>
     <div class="entry-actions">
-      <button class="entry-btn" id="teacherStartBtn">👩‍🏫 Teacher</button>
-      <button class="entry-btn secondary" id="studentJoinBtn">🧑‍🎓 Student</button>
-    </div>
-    <div id="studentJoinArea" style="display:none;margin-top:20px;">
-      <input class="entry-input" id="roomCodeInput" maxlength="6" placeholder="GAME CODE" autocomplete="off">
-      <input class="entry-input" id="studentNameInput" maxlength="24" placeholder="Your name" autocomplete="off">
-      <button class="entry-btn" id="joinRoomBtn">JOIN GAME</button>
+      <button class="entry-btn teacher-choice" id="teacherStartBtn">
+        <img
+          src="https://raw.githubusercontent.com/marionbunyi/seasons/main/teacher.png"
+          alt="Teacher"
+          class="role-picture">
+        <span>TEACHER</span>
+      </button>
+      <button class="entry-btn secondary student-choice" id="studentJoinBtn">
+        <img
+          src="https://raw.githubusercontent.com/marionbunyi/seasons/main/student.png"
+          alt="Student"
+          class="role-picture">
+        <span>STUDENT</span>
+      </button>
     </div>
     <div class="entry-error" id="entryError"></div>
   </div>
 </section>
+
+<!-- STUDENT JOIN: SEPARATE PAGE AFTER CHOOSING STUDENT -->
+<section id="studentJoinScreen" class="screen">
+  <div class="entry-card student-join-card">
+    <img src="https://raw.githubusercontent.com/marionbunyi/seasons/main/student.png" alt="Student" class="join-student-picture">
+    <h1>JOIN THE GAME</h1>
+    <p>Type your name first, then the game code.</p>
+    <input class="entry-input" id="studentNameInput" maxlength="24" placeholder="YOUR NAME" autocomplete="off">
+    <input class="entry-input" id="roomCodeInput" maxlength="6" placeholder="GAME CODE" autocomplete="off">
+    <button class="entry-btn" id="joinRoomBtn">JOIN GAME</button>
+    <div class="entry-error" id="studentJoinError"></div>
+    <button class="action-btn home-btn" id="studentBackBtn" type="button">← Back</button>
+  </div>
+</section>
+
 
 <section id="waiting" class="screen">
   <div class="entry-card">
@@ -759,6 +859,7 @@ body.student-mode #checkBtn { display:inline-block; }
     <div class="dashboard-header">
       <div class="progress" id="dashboardProgress">Activity 1 of 4</div>
       <div class="dashboard-status" id="dashboardStatus">Waiting for students...</div>
+      <div class="dashboard-timer-card">⏱ ANSWERING TIME <strong id="teacherRoundTimer">00:00</strong></div>
     </div>
     <div class="dashboard-grid">
       <div class="dashboard-card">
@@ -781,6 +882,7 @@ body.student-mode #checkBtn { display:inline-block; }
     </div>
     <div class="dashboard-actions">
       <button class="action-btn clear-btn" id="showAnswerBtn">👀 Show Correct Answer</button>
+      <button class="action-btn reveal-top-btn" id="revealTopBtn">🏆 Reveal Top 3</button>
       <div class="dashboard-status" id="dashboardRoundMessage">The ranking resets for every activity.</div>
       <button class="action-btn next-btn" id="teacherNextBtn">Next Activity ➜</button>
     </div>
@@ -790,6 +892,20 @@ body.student-mode #checkBtn { display:inline-block; }
     </div>
   </div>
 </section>
+
+<!-- TOP 3 REVEAL SCREEN -->
+<section id="topRevealScreen" class="screen">
+  <div class="top-reveal-shell">
+    <div class="reveal-confetti" id="revealConfetti"></div>
+    <h1>🏆 TOP 3 WINNERS 🏆</h1>
+    <p class="reveal-subtitle" id="revealSubtitle">Ready to reveal the winners?</p>
+    <div class="reveal-place" id="revealPlace">🥉 3RD PLACE</div>
+    <div class="reveal-name" id="revealName">---</div>
+    <button class="action-btn next-btn" id="revealStepBtn">Reveal 3rd Place 🎉</button>
+    <button class="action-btn home-btn" id="revealDashboardBtn" style="display:none">Back to Dashboard</button>
+  </div>
+</section>
+
 
 <!-- HOMEPAGE -->
 
@@ -954,6 +1070,8 @@ let studentsListener = null;
 let hasSubmittedThisRound = false;
 let remoteStateApplying = false;
 const entryScreen = document.getElementById("entry");
+const studentJoinScreen = document.getElementById("studentJoinScreen");
+const topRevealScreen = document.getElementById("topRevealScreen");
 const waitingScreen = document.getElementById("waiting");
 const teacherDashboard = document.getElementById("teacherDashboard");
 const connectionStatus = document.getElementById("connectionStatus");
@@ -1038,11 +1156,15 @@ let introTimer = null;
 let jumbleTimer = null;
 let jumbleEndTimer = null;
 let wordsAreMoving = false;
+let teacherRoundStartedAt = null;
+let teacherRoundTimerInterval = null;
+let topThreeResults = [];
+let revealStep = 0;
 
 /* SCREEN CONTROL */
 
 function showScreen(which) {
-  [entryScreen,waitingScreen,teacherDashboard,home,intro,game,finish].forEach(screen => {
+  [entryScreen,studentJoinScreen,waitingScreen,teacherDashboard,topRevealScreen,home,intro,game,finish].forEach(screen => {
     screen.classList.remove("active");
   });
 
@@ -1190,6 +1312,7 @@ function stopActivityTimers() {
 
 function previewCurrentActivity() {
   stopActivityTimers();
+  if (gameRole === "teacher") stopTeacherRoundClock();
 
   const season = seasons[currentSeason];
   const activity = season.activities[activityIndex];
@@ -1207,6 +1330,7 @@ function previewCurrentActivity() {
     updateTeacherDashboard();
     introTimer = setTimeout(() => {
       if (roomCode && currentRoundId) db.ref(`${ROOM_ROOT}/${roomCode}/state`).update({ phase: "playing" });
+      startTeacherRoundClock();
       updateTeacherDashboard();
     },5000);
   } else {
@@ -1237,6 +1361,22 @@ function formatTime(milliseconds) {
   const seconds = totalSeconds%60;
 
   return `${String(minutes).padStart(2,"0")}:${String(seconds).padStart(2,"0")}`;
+}
+
+function stopTeacherRoundClock() {
+  clearInterval(teacherRoundTimerInterval);
+  teacherRoundTimerInterval = null;
+  teacherRoundStartedAt = null;
+  if ($("teacherRoundTimer")) $("teacherRoundTimer").textContent = "00:00";
+}
+function startTeacherRoundClock() {
+  stopTeacherRoundClock();
+  teacherRoundStartedAt = Date.now();
+  const update = () => {
+    if (teacherRoundStartedAt) $("teacherRoundTimer").textContent = formatTime(Date.now() - teacherRoundStartedAt);
+  };
+  update();
+  teacherRoundTimerInterval = setInterval(update,250);
 }
 
 function startTimer() {
@@ -1620,6 +1760,7 @@ function nextActivity() {
     beginFirebaseRound(currentSeason, activityIndex);
     previewCurrentActivity();
   } else {
+    stopTeacherRoundClock();
     db.ref(`${ROOM_ROOT}/${roomCode}/state`).update({ phase: "finished" });
     $("dashboardTitle").textContent = seasons[currentSeason].label + " Complete!";
     $("dashboardProgress").textContent = "All 4 activities completed";
@@ -1670,6 +1811,7 @@ function showSeasonResult() {
 function goHome() {
   if (gameRole === "student") return;
   stopActivityTimers();
+  stopTeacherRoundClock();
   showScreen(home);
 }
 
@@ -1701,6 +1843,7 @@ $("showAnswerBtn").addEventListener("click", () => {
 $("dashboardHomeBtn").addEventListener("click", () => {
   if (gameRole !== "teacher") return;
   stopActivityTimers();
+  stopTeacherRoundClock();
   showScreen(home);
 });
 
@@ -1767,6 +1910,8 @@ function listenToRoomState() {
 }
 async function beginFirebaseRound(season, index) {
   if (!roomCode) return;
+  stopTeacherRoundClock();
+  topThreeResults = [];
   currentRoundId = `${season}_${index}_${Date.now()}`;
   hasSubmittedThisRound = false;
   const state = {
@@ -1787,6 +1932,7 @@ function listenToLeaderboard(roundId) {
     snap.forEach(child => submissions.push(child.val()));
     submissions.sort((a,b) => (a.submittedAt || 0) - (b.submittedAt || 0));
     const top = submissions.slice(0,3);
+    topThreeResults = top;
     $("dashboardSubmitted").textContent = submissions.length;
     $("rankOne").textContent = top[0] ? safeText(top[0].name) : "Waiting for first student...";
     $("rankTwo").textContent = top[1] ? safeText(top[1].name) : "Waiting...";
@@ -1831,6 +1977,7 @@ function updateTeacherDashboard() {
   $("teacherNextBtn").disabled = false;
   $("showAnswerBtn").disabled = false;
   $("dashboardSubmitted").textContent = "0";
+  topThreeResults = [];
   ["rankOne","rankTwo","rankThree"].forEach(id => { $(id).textContent = "Waiting..."; $(id).classList.add("rank-empty"); });
   updateTeacherProgress();
 }
@@ -1853,14 +2000,14 @@ async function joinStudentRoom() {
   const code = $("roomCodeInput").value.trim();
   const name = $("studentNameInput").value.trim();
   if (!/^\d{6}$/.test(code) || !name) {
-    $("entryError").textContent = "Enter the 6-digit game code and your name.";
+    $("studentJoinError").textContent = "Enter the 6-digit game code and your name.";
     return;
   }
-  $("entryError").textContent = "Joining...";
+  $("studentJoinError").textContent = "Joining...";
   try {
     const roomRef = db.ref(`${ROOM_ROOT}/${code}`);
     const snap = await roomRef.once("value");
-    if (!snap.exists()) { $("entryError").textContent = "Game not found. Check the code."; return; }
+    if (!snap.exists()) { $("studentJoinError").textContent = "Game not found. Check the code."; return; }
     gameRole = "student";
     document.body.classList.add("student-mode");
     roomCode = code;
@@ -1874,7 +2021,7 @@ async function joinStudentRoom() {
     listenToRoomState();
   } catch (error) {
     console.error(error);
-    $("entryError").textContent = "Could not join. Check your internet connection and Firebase rules.";
+    $("studentJoinError").textContent = "Could not join. Check your internet connection and Firebase rules.";
     setConnection("🔴 Firebase error");
   }
 }
@@ -1890,14 +2037,72 @@ $("copyGameCodeBtn").addEventListener("click", async () => {
   }
 });
 $("studentJoinBtn").addEventListener("click", () => {
-  $("studentJoinArea").style.display = "block";
   $("entryError").textContent = "";
-  $("roomCodeInput").focus();
+  $("studentJoinError").textContent = "";
+  showScreen(studentJoinScreen);
+  $("studentNameInput").focus();
+});
+$("studentBackBtn").addEventListener("click", () => {
+  $("studentJoinError").textContent = "";
+  showScreen(entryScreen);
 });
 $("joinRoomBtn").addEventListener("click", joinStudentRoom);
 $("roomCodeInput").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g,"").slice(0,6); });
 
 
+
+/* TOP THREE WINNER REVEAL */
+function createRevealConfetti() {
+  const layer = $("revealConfetti");
+  layer.innerHTML = "";
+  const colors = ["#ff6384", "#ffd166", "#06d6a0", "#4dabf7", "#b388eb", "#ff9f43"];
+  for (let i=0; i<110; i++) {
+    const piece = document.createElement("i");
+    piece.className = "confetti-piece";
+    piece.style.left = Math.random()*100 + "%";
+    piece.style.background = colors[i%colors.length];
+    piece.style.animationDelay = (Math.random()*1.2) + "s";
+    piece.style.width = (7+Math.random()*8) + "px";
+    piece.style.height = (10+Math.random()*13) + "px";
+    layer.appendChild(piece);
+  }
+}
+function showTopThreeReveal() {
+  if (gameRole !== "teacher") return;
+  stopTeacherRoundClock();
+  revealStep = 0;
+  createRevealConfetti();
+  $("revealSubtitle").textContent = "Let's celebrate our fastest students!";
+  $("revealPlace").textContent = "🏆 READY? 🏆";
+  $("revealName").textContent = "";
+  $("revealStepBtn").style.display = "inline-block";
+  $("revealDashboardBtn").style.display = "none";
+  $("revealStepBtn").textContent = "Reveal 3rd Place 🎉";
+  showScreen(topRevealScreen);
+}
+function revealNextWinner() {
+  const order = [
+    { place: "🥉 3RD PLACE", name: topThreeResults[2]?.name || "No student yet", button: "Reveal 2nd Place 🎉" },
+    { place: "🥈 2ND PLACE", name: topThreeResults[1]?.name || "No student yet", button: "Reveal 1st Place 🏆" },
+    { place: "🥇 1ST PLACE", name: topThreeResults[0]?.name || "No student yet", button: "Finish Reveal 🎊" }
+  ];
+  if (revealStep >= order.length) return;
+  const winner = order[revealStep];
+  $("revealPlace").textContent = winner.place;
+  $("revealName").textContent = winner.name;
+  $("revealSubtitle").textContent = revealStep === 2 ? "Amazing! Our champion!" : "Congratulations!";
+  createRevealConfetti();
+  revealStep++;
+  if (revealStep < order.length) {
+    $("revealStepBtn").textContent = winner.button;
+  } else {
+    $("revealStepBtn").style.display = "none";
+    $("revealDashboardBtn").style.display = "inline-block";
+  }
+}
+$("revealTopBtn").addEventListener("click", showTopThreeReveal);
+$("revealStepBtn").addEventListener("click", revealNextWinner);
+$("revealDashboardBtn").addEventListener("click", () => showScreen(teacherDashboard));
 
 /* START */
 
