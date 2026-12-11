@@ -6,6 +6,9 @@
 <title>Season Adventure</title>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
 <style>
 :root {
@@ -833,6 +836,11 @@ body.student-mode #checkBtn { display:inline-block; }
     <p>Type your name first, then the game code.</p>
     <input class="entry-input" id="studentNameInput" maxlength="24" placeholder="YOUR NAME" autocomplete="off">
     <input class="entry-input" id="roomCodeInput" maxlength="6" placeholder="GAME CODE" autocomplete="off">
+    <button class="entry-btn" id="scanQrBtn" type="button" style="background:#ffbf3f;color:#553b00;margin:8px auto">📷 SCAN QR CODE</button>
+    <div id="qrReaderWrap" style="display:none;max-width:420px;margin:12px auto;background:#fff;padding:10px;border-radius:14px">
+      <div id="qrReader"></div>
+      <button class="action-btn home-btn" id="stopQrScanBtn" type="button" style="margin-top:10px">CLOSE CAMERA</button>
+    </div>
     <button class="entry-btn" id="joinRoomBtn">JOIN GAME</button>
     <div class="entry-error" id="studentJoinError"></div>
     <button class="action-btn home-btn" id="studentBackBtn" type="button">← Back</button>
@@ -924,8 +932,9 @@ body.student-mode #checkBtn { display:inline-block; }
     <div class="teacher-lobby" id="teacherLobby">
       <p class="lobby-label">🎮 YOUR GAME CODE</p>
       <div class="lobby-code" id="lobbyGameCode">------</div>
-      <p class="lobby-help">Students: Choose STUDENT, enter this code, and type your name.</p>
-      <p class="lobby-help">學生：選擇「學生」，輸入遊戲代碼和姓名。</p>
+      <div id="teacherQrCode" style="display:flex;justify-content:center;margin:12px auto;background:#fff;padding:12px;border-radius:14px;width:max-content;max-width:100%"></div>
+      <p class="lobby-help">Students: Scan this QR code or enter the game code and your name.</p>
+      <p class="lobby-help">學生：掃描 QR Code，或輸入遊戲代碼和姓名。</p>
       <button class="copy-code-btn" id="copyGameCodeBtn" type="button">📋 Copy Game Code</button>
     </div>
     <div class="season-grid" id="seasonGrid"></div>
@@ -1045,19 +1054,30 @@ body.student-mode #checkBtn { display:inline-block; }
 <div id="connectionStatus">⚪ Not connected</div>
 
 <script>
-/* FIREBASE CONFIG — same Drawing Reveal project, separate Season Adventure path */
+/* FIREBASE CONFIG — Season Adventure / seasons-day-two */
 const firebaseConfig = {
-  apiKey: "AIzaSyCQsoC3mYX8n9OPt0ReBCkiX9pMg9YxE34",
-  authDomain: "drawing-reveal.firebaseapp.com",
-  databaseURL: "https://drawing-reveal-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "drawing-reveal",
-  storageBucket: "drawing-reveal.firebasestorage.app",
-  messagingSenderId: "120401215529",
-  appId: "1:120401215529:web:a3f17cb8fe0c6ea8765c38",
-  measurementId: "G-NFWGH0J75B"
+  apiKey: "AIzaSyD7Nz84Nu3jv6HfRdgBz2rrHegU6uQMB-I",
+  authDomain: "seasons-day-two.firebaseapp.com",
+  databaseURL: "https://seasons-day-two-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "seasons-day-two",
+  storageBucket: "seasons-day-two.firebasestorage.app",
+  messagingSenderId: "89821095878",
+  appId: "1:89821095878:web:1056e9081d93ce2c9cb4c7",
+  measurementId: "G-JLD4830DCK"
 };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
+const auth = firebase.auth();
+let signedInUser = null;
+const authReady = auth.signInAnonymously().then(credential => {
+  signedInUser = credential.user;
+  setConnection("🟢 Connected to Firebase");
+  return credential.user;
+}).catch(error => {
+  console.error("Anonymous sign-in failed", error);
+  setConnection("🔴 Firebase sign-in failed");
+  throw error;
+});
 const ROOM_ROOT = "seasonAdventureRooms";
 let gameRole = "none";
 let roomCode = "";
@@ -1858,17 +1878,23 @@ async function createTeacherRoom() {
   document.body.classList.remove("student-mode");
   $("entryError").textContent = "Creating your game...";
   try {
+    await authReady;
     let code = makeRoomCode();
     let roomRef = db.ref(`${ROOM_ROOT}/${code}`);
     let snap = await roomRef.once("value");
     while (snap.exists()) { code = makeRoomCode(); roomRef = db.ref(`${ROOM_ROOT}/${code}`); snap = await roomRef.once("value"); }
     roomCode = code;
     await roomRef.set({
+      teacherUid: signedInUser.uid,
       createdAt: firebase.database.ServerValue.TIMESTAMP,
       state: { phase: "waiting", season: "", activityIndex: -1, roundId: "", updatedAt: firebase.database.ServerValue.TIMESTAMP }
     });
     $("entryError").textContent = "";
     $("lobbyGameCode").textContent = roomCode;
+    $("teacherQrCode").innerHTML = "";
+    const joinUrl = new URL(window.location.href);
+    joinUrl.searchParams.set("room", roomCode);
+    new QRCode($("teacherQrCode"), { text: joinUrl.toString(), width: 190, height: 190, correctLevel: QRCode.CorrectLevel.M });
     $("teacherLobby").style.display = "block";
     setConnection("🟢 Firebase connected · Teacher");
     showScreen(home);
@@ -2005,6 +2031,7 @@ async function joinStudentRoom() {
   }
   $("studentJoinError").textContent = "Joining...";
   try {
+    await authReady;
     const roomRef = db.ref(`${ROOM_ROOT}/${code}`);
     const snap = await roomRef.once("value");
     if (!snap.exists()) { $("studentJoinError").textContent = "Game not found. Check the code."; return; }
@@ -2012,7 +2039,7 @@ async function joinStudentRoom() {
     document.body.classList.add("student-mode");
     roomCode = code;
     studentName = name;
-    studentId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID().replace(/-/g,"") : `s${Date.now()}${Math.random().toString(36).slice(2,8)}`;
+    studentId = signedInUser.uid;
     await roomRef.child("students").child(studentId).set({ name: studentName, joinedAt: firebase.database.ServerValue.TIMESTAMP });
     $("waitingName").textContent = `Hello, ${studentName}! Please wait for your teacher.`;
     $("waitingCode").textContent = roomCode;
@@ -2043,11 +2070,53 @@ $("studentJoinBtn").addEventListener("click", () => {
   $("studentNameInput").focus();
 });
 $("studentBackBtn").addEventListener("click", () => {
+  stopQrScanner();
   $("studentJoinError").textContent = "";
   showScreen(entryScreen);
 });
 $("joinRoomBtn").addEventListener("click", joinStudentRoom);
 $("roomCodeInput").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g,"").slice(0,6); });
+let qrScanner = null;
+$("scanQrBtn").addEventListener("click", async () => {
+  if (!window.Html5Qrcode) { $("studentJoinError").textContent = "QR scanner could not load. Please type the game code instead."; return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $("studentJoinError").textContent = "Camera access needs HTTPS. Please type the game code instead."; return; }
+  $("studentJoinError").textContent = "Allow camera access to scan the teacher's QR code.";
+  $("qrReaderWrap").style.display = "block";
+  try {
+    qrScanner = new Html5Qrcode("qrReader");
+    await qrScanner.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 230, height: 230 } }, async decodedText => {
+      try {
+        const scanned = new URL(decodedText);
+        const scannedCode = scanned.searchParams.get("room");
+        if (scannedCode && /^\d{6}$/.test(scannedCode)) {
+          $("roomCodeInput").value = scannedCode;
+          await stopQrScanner();
+          $("studentJoinError").textContent = "QR code scanned! Joining game...";
+          joinStudentRoom();
+        } else {
+          $("studentJoinError").textContent = "This QR code is not a Season Adventure room code.";
+        }
+      } catch (e) { $("studentJoinError").textContent = "Could not read this QR code. Try again or type the code."; }
+    }, () => {});
+  } catch (error) {
+    console.error(error);
+    $("studentJoinError").textContent = "Could not open camera. Check browser permission or type the code instead.";
+    $("qrReaderWrap").style.display = "none";
+  }
+});
+async function stopQrScanner() {
+  if (qrScanner) {
+    try { if (qrScanner.isScanning) await qrScanner.stop(); await qrScanner.clear(); } catch (e) {}
+    qrScanner = null;
+  }
+  $("qrReaderWrap").style.display = "none";
+}
+$("stopQrScanBtn").addEventListener("click", stopQrScanner);
+const initialRoom = new URLSearchParams(window.location.search).get("room");
+if (initialRoom && /^\d{6}$/.test(initialRoom)) {
+  $("roomCodeInput").value = initialRoom;
+  showScreen(studentJoinScreen);
+}
 
 
 
